@@ -16,6 +16,7 @@ The plugin is a library player, not a one story shell:
 - The shortcode accepts a `story` attribute, so one site can host many adventures, one page per adventure.
 - Each story keeps its own save slot, so adventures never overwrite each other's progress.
 - The shortcode accepts `next_url` and `next_title` attributes. When a story ends, it can offer a "continue to the next adventure" link, so separate stories can be chained into one continuing journey.
+- Three presentations, chosen per page with shortcode attributes: flow (the default, a growing transcript down the page), panel (`panel="600"`, the transcript held in a fixed height scrolling panel), and stage (`mode="stage"`, only the current passage on show, fading to the next when a choice is followed, its text typing in at a speed the reader picks in the toolbar). The story file and saved games are the same in all three.
 
 ## Fork it and make it yours
 

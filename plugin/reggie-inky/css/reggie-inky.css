@@ -75,6 +75,58 @@
     backdrop-filter: none;
 }
 
+/*
+ * Stage mode, switched on by the shortcode mode="stage" attribute.
+ * Only the current passage is on stage, so the story area gets a
+ * min-height: without it the page below the player would jump up and
+ * down by the difference between a two line passage and a full page
+ * one. 340px holds a typical passage with its image on a phone
+ * without leaving a large empty stage under short passages. The
+ * story and choices fade together when a choice is followed: the
+ * player adds .reggie-inky-stage-fading to the root for the length
+ * of the fade out, swaps the segment, then removes it and the new
+ * segment fades in. Panel and flow modes are untouched by these
+ * rules, which are all scoped to .reggie-inky-mode-stage.
+ */
+.reggie-inky-mode-stage .reggie-inky-story {
+    min-height: 340px;
+}
+
+.reggie-inky-mode-stage .reggie-inky-story,
+.reggie-inky-mode-stage .reggie-inky-choices {
+    transition: opacity 250ms ease-in-out;
+}
+
+.reggie-inky-mode-stage.reggie-inky-stage-fading .reggie-inky-story,
+.reggie-inky-mode-stage.reggie-inky-stage-fading .reggie-inky-choices {
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reggie-inky-mode-stage .reggie-inky-story,
+    .reggie-inky-mode-stage .reggie-inky-choices {
+        transition: none;
+    }
+}
+
+/*
+ * The Text speed control, rendered in the toolbar in stage mode
+ * only. Plain and compact, in keeping with the Restart button: a
+ * short label and a select with the three speeds.
+ */
+.reggie-inky-speed {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+}
+
+.reggie-inky-speed-select {
+    font: inherit;
+    padding: 0.3em 0.5em;
+    border-radius: 0.4em;
+    cursor: pointer;
+}
+
 .reggie-inky-restart {
     cursor: pointer;
     padding: 0.45em 1em;

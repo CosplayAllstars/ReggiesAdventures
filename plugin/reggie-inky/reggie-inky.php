@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Reggie Inky
  * Description:       Plays the "Reggie and the Thirteenth Hour" interactive adventure in a page, using the Ink story file shipped with the plugin. Place the [reggie_inky] shortcode on any page. Story images can be assigned per story under Reggie Inky in the admin menu.
- * Version:           1.2.1
+ * Version:           1.3.0
  * Author:            Simon Wells (K2Joom) and Reggie
  * Requires at least: 6.0
  * Requires PHP:      7.4
@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('REGGIE_INKY_VERSION', '1.2.1');
+define('REGGIE_INKY_VERSION', '1.3.0');
 define('REGGIE_INKY_STORY_VERSION', '13');
 define('REGGIE_INKY_DIR', plugin_dir_path(__FILE__));
 define('REGGIE_INKY_URL', plugin_dir_url(__FILE__));
@@ -168,6 +168,21 @@ function reggie_inky_player_image_map($story_file) {
  *                          itself, with the toolbar held above the
  *                          scrolling area. Leave it off and the story
  *                          grows in the normal page flow.
+ *   mode="stage"           Optional. Stage presentation: only the
+ *                          current passage is shown, and following a
+ *                          choice fades the old passage out and the new
+ *                          one in, instead of the whole transcript
+ *                          growing down the page. The new passage's
+ *                          text then types in, typewriter style, at a
+ *                          speed the reader picks in the toolbar
+ *                          (Instant, Steady or Brisk; the choice is
+ *                          remembered across stories). The saved game is
+ *                          the same in every presentation, so a player
+ *                          can resume in a different mode from the one
+ *                          they started in. Any other value, or no mode
+ *                          at all, gives the default flow presentation.
+ *                          If a valid panel attribute is present as
+ *                          well, panel mode wins and mode is ignored.
  *
  * A story update is simply replacing story.json in the plugin folder with a
  * newly compiled one. No code changes are needed. Pointing an adventure
@@ -185,6 +200,7 @@ function reggie_inky_shortcode($atts) {
             'next_url'   => '',
             'next_title' => '',
             'panel'      => '',
+            'mode'       => '',
         ),
         $atts,
         'reggie_inky'
@@ -213,6 +229,13 @@ function reggie_inky_shortcode($atts) {
         $panel_height = (int) $panel_raw;
     }
 
+    // Stage mode: only the exact value "stage" (any case) counts, and
+    // a valid panel attribute wins over it, because a fixed height
+    // scrolling panel and a one passage stage are opposite answers to
+    // the same layout question and the panel is the more explicit one.
+    $stage_mode = strtolower(trim((string) $atts['mode'])) === 'stage'
+        && $panel_height === 0;
+
     wp_enqueue_script('reggie-inky-runtime');
     wp_enqueue_script('reggie-inky-player');
     wp_enqueue_style('reggie-inky-style');
@@ -238,13 +261,23 @@ function reggie_inky_shortcode($atts) {
 
     ob_start();
     ?>
-    <div class="reggie-inky<?php echo $panel_height > 0 ? ' reggie-inky-panel' : ''; ?>" id="<?php echo esc_attr($id); ?>"
+    <div class="reggie-inky<?php echo $panel_height > 0 ? ' reggie-inky-panel' : ''; ?><?php echo $stage_mode ? ' reggie-inky-mode-stage' : ''; ?>" id="<?php echo esc_attr($id); ?>"
          <?php if ($panel_height > 0) : ?>style="--reggie-inky-panel-height:<?php echo $panel_height; ?>px"<?php endif; ?>
+         <?php if ($stage_mode) : ?>data-mode="stage"<?php endif; ?>
          data-reggie-inky-config="<?php echo esc_attr(wp_json_encode($config)); ?>">
         <div class="reggie-inky-toolbar">
             <button type="button" class="reggie-inky-restart" hidden>
                 <?php esc_html_e('Restart the adventure', 'reggie-inky'); ?>
             </button>
+            <?php if ($stage_mode) : ?>
+            <label class="reggie-inky-speed"><?php esc_html_e('Text speed', 'reggie-inky'); ?>
+                <select class="reggie-inky-speed-select">
+                    <option value="instant"><?php esc_html_e('Instant', 'reggie-inky'); ?></option>
+                    <option value="steady" selected><?php esc_html_e('Steady', 'reggie-inky'); ?></option>
+                    <option value="brisk"><?php esc_html_e('Brisk', 'reggie-inky'); ?></option>
+                </select>
+            </label>
+            <?php endif; ?>
             <span class="reggie-inky-status" role="status"></span>
         </div>
         <?php if ($panel_height > 0) : ?>

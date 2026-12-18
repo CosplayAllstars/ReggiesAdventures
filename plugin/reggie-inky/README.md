@@ -73,7 +73,7 @@ well (see below), so different adventures never share a slot.
 
 ## Shortcode options
 
-The shortcode works with no options at all. Four optional attributes
+The shortcode works with no options at all. Five optional attributes
 cover everything else:
 
 - `story` - which story file to play, a plain filename in the plugin
@@ -105,6 +105,37 @@ cover everything else:
   ```
   [reggie_inky panel="600"]
   ```
+
+- `mode` - the presentation. There are three:
+
+  - **Flow** (the default, no `mode` attribute): the story is a
+    growing transcript in the normal page flow. Every passage is
+    added under the last and the page scrolls to keep up.
+  - **Panel** (`panel="600"`, see above): the transcript is held in
+    a fixed height panel that scrolls inside the player.
+  - **Stage** (`mode="stage"`): only the current passage is on
+    show. Following a choice fades the old passage out and the new
+    one in, and the view returns to the top of the player, so there
+    is no scrolling through earlier passages at all. This is the
+    presentation polished Ink apps use. The new passage's text then
+    types in, typewriter style, and its choices appear when the
+    typing finishes; clicking the story area finishes the typing at
+    once. A Text speed control in the toolbar offers Instant,
+    Steady (about 25ms a character) and Brisk (about 10ms), with
+    long passages accelerated so no passage takes more than about
+    six seconds to type. The reader's choice is remembered across
+    stories, and readers whose devices prefer reduced motion get
+    Instant and no fade unless they have chosen a speed themselves.
+
+  ```
+  [reggie_inky mode="stage"]
+  ```
+
+  The presentation is only about display. The story file and the
+  saved game are identical in all three, and a game saved in one
+  presentation resumes happily in another. If a valid `panel`
+  attribute is given as well as `mode="stage"`, panel mode wins
+  and the `mode` attribute is ignored.
 
 Example, the first adventure pointing onward to its sequel:
 
@@ -176,6 +207,21 @@ shortcode. No story recompile and no plugin change is needed.
 
 ## Changes
 
+- **1.3.0** - Added a third presentation, stage mode
+  (`[reggie_inky mode="stage"]`). Only the current passage is shown;
+  following a choice fades the old passage out and the new one in,
+  and the view returns to the top of the player. The passage's text
+  then types in, typewriter style, with a Text speed control in the
+  toolbar (Instant, Steady, Brisk) whose choice is remembered across
+  stories; clicking the story area completes the typing at once,
+  and no passage takes more than about six seconds to type however
+  long it is. The stage area has a min-height of 340px so the page
+  does not jump between short and long passages, and visitors who
+  prefer reduced motion get Instant and no fade unless they have
+  chosen a speed themselves. Saved games stay compatible across all
+  three presentations: the full history is still saved, and the
+  player also records where the current passage starts in it. Flow
+  and panel modes behave exactly as before.
 - **1.2.1** - Fixed the sticky toolbar painting a pale, near white
   strip on dark themed sites. The toolbar background used the Canvas
   system colour, which follows the visitor's browser colour scheme
