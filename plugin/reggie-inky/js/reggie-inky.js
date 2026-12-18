@@ -8,6 +8,11 @@
  * They are resolved by filename, in this order: an image assigned to the
  * story in the Reggie Inky admin page (config.imageMap, from the Media
  * Library), then the file of the same name in the plugin images folder.
+ * The filename is what gets stored in the saved game history, and the
+ * URL is worked out each time the image is shown, so if an assignment
+ * changes between visits, a resumed game shows the current image
+ * rather than the one that was in force when the passage was first
+ * reached.
  *
  * Save and resume use localStorage: the Ink state plus the paragraphs shown
  * so far, so a returning player can pick up where they left off. The save
@@ -46,7 +51,7 @@
         this.restartBtn = root.querySelector('.reggie-inky-restart');
         this.statusEl = root.querySelector('.reggie-inky-status');
         this.story = null;
-        this.history = []; // [{type:'text'|'image', text:..., cls:..., src:...}]
+        this.history = []; // [{type:'text'|'image', text:..., cls:..., img:...}]
 
         var self = this;
         this.restartBtn.addEventListener('click', function () { self.restart(); });
@@ -150,9 +155,7 @@
             for (var i = 0; i < tags.length; i++) {
                 var img = parseImageTag(tags[i]);
                 if (img) {
-                    var src = (this.config.imageMap && this.config.imageMap[img])
-                        || (this.config.imagesUrl + img);
-                    this.addEntry({ type: 'image', src: src, alt: '' });
+                    this.addEntry({ type: 'image', img: img, alt: '' });
                 }
                 var c = parseClassTag(tags[i]);
                 if (c) { cls = c; }
@@ -166,11 +169,25 @@
         this.scrollToEnd();
     };
 
+    // The URL for a history image entry, worked out at show time from
+    // the current config: the admin assigned image for that filename if
+    // there is one, otherwise the plugin images folder file. Entries
+    // saved by an older player carry a ready made src instead of a
+    // filename; those are used as they are.
+    Player.prototype.imageSrc = function (entry) {
+        if (entry.img) {
+            return (this.config.imageMap && this.config.imageMap[entry.img])
+                || (this.config.imagesUrl + entry.img);
+        }
+        return entry.src || '';
+    };
+
     Player.prototype.addEntry = function (entry) {
         // Avoid showing the same image twice in a row (the story repeats
         // divider and location images on revisits).
         var last = this.history[this.history.length - 1];
-        if (entry.type === 'image' && last && last.type === 'image' && last.src === entry.src) {
+        if (entry.type === 'image' && last && last.type === 'image'
+            && this.imageSrc(entry) === this.imageSrc(last)) {
             return;
         }
         this.history.push(entry);
@@ -181,7 +198,7 @@
         if (entry.type === 'image') {
             var img = document.createElement('img');
             img.className = 'reggie-inky-image';
-            img.src = entry.src;
+            img.src = this.imageSrc(entry);
             img.alt = entry.alt || '';
             img.loading = 'lazy';
             // A missing image should never break the story.

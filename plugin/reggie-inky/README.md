@@ -174,6 +174,17 @@ shortcode. No story recompile and no plugin change is needed.
 - `css/reggie-inky.css` - plain styling that inherits the theme.
 - `images/` - story images, by filename.
 
+## Changes
+
+- **1.2.1** - Fixed the sticky toolbar painting a pale, near white
+  strip on dark themed sites. The toolbar background used the Canvas
+  system colour, which follows the visitor's browser colour scheme
+  rather than the site theme, so the theme's light status text was
+  barely readable on it. The background is now a translucent tint
+  mixed from the theme's own text colour, with a backdrop blur, and
+  in panel mode the toolbar has no background at all. The toolbar now
+  reads clearly on dark and light themes.
+
 ## Licence
 
 Plugin code: GPL-2.0-or-later. The bundled inkjs runtime is MIT licensed;

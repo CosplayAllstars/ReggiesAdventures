@@ -13,12 +13,24 @@
  * story is played inside a height constrained container that scrolls
  * internally (or simply in a long page), the button stays visible at
  * the top of the scrolling area instead of scrolling away with the
- * first passages. The background stops story text showing through as
- * it passes beneath: a plain fallback first, then the Canvas system
- * colour, which follows the visitor's own browser colour scheme and
- * so sits comfortably with most themes. In ordinary page flow the
- * toolbar keeps its original layout and spacing; it simply stays in
- * reach at the top of the viewport or container as the story scrolls.
+ * first passages. In ordinary page flow the toolbar keeps its original
+ * layout and spacing; it simply stays in reach at the top of the
+ * viewport or container as the story scrolls.
+ *
+ * The background stops story text showing through as it passes beneath,
+ * and it has to work on dark and light themes alike. An earlier version
+ * used the Canvas system colour, which follows the visitor's browser
+ * colour scheme rather than the site theme: on a dark themed site in a
+ * light browser scheme it painted a near white strip, and the theme's
+ * near white status text was barely readable on it. The background is
+ * now mixed from currentColor, the theme's own text colour, at low
+ * opacity, so the strip is mostly whatever sits behind the toolbar,
+ * tinted slightly towards the text colour. Dark text on a light theme
+ * gets a faint grey strip, light text on a dark theme gets a faint
+ * light strip, and in both cases the text keeps its contrast against
+ * the page behind. A backdrop blur softens the story text passing
+ * beneath so it cannot compete with the toolbar text. Browsers without
+ * color-mix fall back to a transparent background and rely on the blur.
  */
 .reggie-inky-toolbar {
     position: sticky;
@@ -29,8 +41,10 @@
     align-items: center;
     gap: 0.75em;
     margin-bottom: 1em;
-    background-color: #ffffff;
-    background-color: Canvas;
+    background-color: transparent;
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
 }
 
 /*
@@ -47,6 +61,18 @@
     height: var(--reggie-inky-panel-height, 600px);
     overflow-y: auto;
     overscroll-behavior: contain;
+}
+
+/*
+ * In panel mode the toolbar sits above and outside the scrolling
+ * region, so no story text ever passes beneath it. It needs no
+ * background or blur there at all; the panel behind it is the plain
+ * page background and the toolbar text reads directly against it.
+ */
+.reggie-inky-panel .reggie-inky-toolbar {
+    background-color: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
 }
 
 .reggie-inky-restart {

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Reggie Inky
  * Description:       Plays the "Reggie and the Thirteenth Hour" interactive adventure in a page, using the Ink story file shipped with the plugin. Place the [reggie_inky] shortcode on any page. Story images can be assigned per story under Reggie Inky in the admin menu.
- * Version:           1.2.0
+ * Version:           1.2.1
  * Author:            Simon Wells (K2Joom) and Reggie
  * Requires at least: 6.0
  * Requires PHP:      7.4
@@ -14,7 +14,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-define('REGGIE_INKY_VERSION', '1.2.0');
+define('REGGIE_INKY_VERSION', '1.2.1');
 define('REGGIE_INKY_STORY_VERSION', '13');
 define('REGGIE_INKY_DIR', plugin_dir_path(__FILE__));
 define('REGGIE_INKY_URL', plugin_dir_url(__FILE__));
@@ -103,6 +103,23 @@ function reggie_inky_story_images($story_file) {
 function reggie_inky_get_image_assignments() {
     $all = get_option(REGGIE_INKY_IMAGE_OPTION, array());
     return is_array($all) ? $all : array();
+}
+
+/**
+ * A short fingerprint of one story's stored assignments. The admin form
+ * carries the fingerprint of the assignments as they were when the form
+ * was rendered, and the save handler checks it before saving. If the
+ * stored assignments have changed in the meantime (the same story page
+ * open in another tab, a form left open, a page restored by the back
+ * button), the fingerprints differ and the save is refused, so a stale
+ * form cannot silently overwrite newer assignments with its older
+ * state.
+ */
+function reggie_inky_assignments_stamp($story_map) {
+    if (!is_array($story_map)) {
+        $story_map = array();
+    }
+    return md5((string) wp_json_encode($story_map));
 }
 
 /**
@@ -308,6 +325,22 @@ function reggie_inky_handle_image_save() {
         return false;
     }
 
+    // Stale form guard. The whole of this story's map is rebuilt from
+    // the submitted rows below, so the form must reflect the stored
+    // assignments as they are now, not as they were when some older
+    // copy of the form was rendered. A form that carries no stamp, or
+    // a stamp that no longer matches, is refused without touching the
+    // option.
+    $all = reggie_inky_get_image_assignments();
+    $current_map = isset($all[$story]) && is_array($all[$story]) ? $all[$story] : array();
+    $submitted_stamp = isset($_POST['reggie_inky_stamp'])
+        ? sanitize_text_field(wp_unslash($_POST['reggie_inky_stamp']))
+        : '';
+    if (!hash_equals(reggie_inky_assignments_stamp($current_map), $submitted_stamp)) {
+        $GLOBALS['reggie_inky_save_notice'] = 'stale';
+        return false;
+    }
+
     $placeholders = reggie_inky_story_images($story);
     $names = isset($_POST['ri_name']) && is_array($_POST['ri_name']) ? wp_unslash($_POST['ri_name']) : array();
     $ids = isset($_POST['ri_id']) && is_array($_POST['ri_id']) ? wp_unslash($_POST['ri_id']) : array();
@@ -324,7 +357,6 @@ function reggie_inky_handle_image_save() {
         }
     }
 
-    $all = reggie_inky_get_image_assignments();
     if ($map) {
         $all[$story] = $map;
     } else {
@@ -359,6 +391,10 @@ function reggie_inky_admin_page() {
     if ($saved) {
         echo '<div class="notice notice-success"><p>' .
             esc_html__('Image assignments saved.', 'reggie-inky') .
+            '</p></div>';
+    } elseif (!empty($GLOBALS['reggie_inky_save_notice']) && $GLOBALS['reggie_inky_save_notice'] === 'stale') {
+        echo '<div class="notice notice-warning"><p>' .
+            esc_html__('These image assignments were not saved, because the assignments changed while this page was open, for example in another tab. Reload the page to see the current assignments, then make your changes again.', 'reggie-inky') .
             '</p></div>';
     }
 
@@ -416,6 +452,7 @@ function reggie_inky_admin_page() {
     echo '<form method="post" action="' . esc_url(admin_url('admin.php?page=reggie-inky&story=' . urlencode($story))) . '">';
     wp_nonce_field('reggie_inky_images');
     echo '<input type="hidden" name="reggie_inky_story" value="' . esc_attr($story) . '" />';
+    echo '<input type="hidden" name="reggie_inky_stamp" value="' . esc_attr(reggie_inky_assignments_stamp($story_map)) . '" />';
     echo '<table class="widefat striped"><thead><tr>';
     echo '<th>' . esc_html__('Image placeholder', 'reggie-inky') . '</th>';
     echo '<th>' . esc_html__('Current image', 'reggie-inky') . '</th>';
