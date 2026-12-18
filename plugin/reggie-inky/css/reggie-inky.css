@@ -1,0 +1,103 @@
+/*
+ * Reggie Inky player styling.
+ * Deliberately plain: it inherits the theme fonts and colours, and only
+ * lays out the story, choices and images so it works well on phones.
+ */
+.reggie-inky {
+    max-width: 44em;
+    margin: 0 auto;
+}
+
+.reggie-inky-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75em;
+    margin-bottom: 1em;
+}
+
+.reggie-inky-restart {
+    cursor: pointer;
+    padding: 0.45em 1em;
+    border-radius: 0.4em;
+}
+
+.reggie-inky-status {
+    font-style: italic;
+    opacity: 0.85;
+}
+
+.reggie-inky-story p {
+    margin: 0 0 1em;
+    line-height: 1.6;
+}
+
+.reggie-inky-image {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto 1em;
+    border-radius: 0.4em;
+}
+
+.reggie-inky-chosen {
+    font-weight: bold;
+}
+
+.reggie-inky-chapter-opening {
+    font-size: 1.15em;
+}
+
+.reggie-inky-journal-entry,
+.reggie-inky-epilogue {
+    border-left: 0.25em solid currentColor;
+    padding-left: 1em;
+}
+
+.reggie-inky-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6em;
+    margin-top: 1.25em;
+}
+
+.reggie-inky-choice {
+    cursor: pointer;
+    text-align: left;
+    padding: 0.8em 1em;
+    min-height: 2.75em; /* comfortable tap target on phones */
+    border-radius: 0.4em;
+    font: inherit;
+    line-height: 1.4;
+}
+
+.reggie-inky-choice:hover,
+.reggie-inky-choice:focus-visible {
+    text-decoration: underline;
+}
+
+/* The "next adventure" link at the end of a story. It is an anchor, so it
+   needs its own border to read as a button alongside the choice buttons. */
+a.reggie-inky-next {
+    border: 0.15em solid currentColor;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+a.reggie-inky-next:hover,
+a.reggie-inky-next:focus-visible {
+    text-decoration: underline;
+}
+
+.reggie-inky-error {
+    font-weight: bold;
+}
+
+@media (max-width: 600px) {
+    .reggie-inky {
+        max-width: 100%;
+    }
+    .reggie-inky-choice {
+        width: 100%;
+    }
+}

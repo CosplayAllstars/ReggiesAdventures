@@ -1,0 +1,144 @@
+STICKY + [gate_approach] [Try to open the gates] -> gate_lock
+STICKY + [gate_approach] [Examine the gatehouse] -> gatehouse
+STICKY + [gate_approach] [Study the family crest] -> gate_crest
+STICKY + [gate_approach] [Look through the gates towards the Hall] 
+STICKY + [gatehouse_choices] [Ask Violet about the gates] -> gatehouse_about_gates
+STICKY + [gatehouse_choices] [Ask about the thirteenth bell] -> gatehouse_bell
+STICKY + [gatehouse_choices] [Search the desk] -> gatehouse_desk
+STICKY + [gatehouse_choices] [Return to the gates] -> gate_approach
+KEEP *  [gatehouse_release] [Pull the release lever]
+STICKY + [gatehouse_release] [Inspect the mechanism first]
+STICKY + [gatehouse_release] [Return to Violet] -> gatehouse_choices
+STICKY + [gate_second_bell] [Enter the drive] -> drive
+KEEP *  [gate_second_bell] [Wait and listen to the bells]
+STICKY + [gate_crest] [Try the gates again] -> gate_lock
+STICKY + [gate_crest] [Return to the gate approach] -> gate_approach
+STICKY + [gate_lock] {not gates_open} [Inspect the maintenance hatch]
+STICKY + [gate_lock] {not gates_open} [Try the lock without inspecting it]
+STICKY + [gate_lock] {gates_open} [Walk through the gates] -> drive
+STICKY + [gate_lock] [Return to the gate approach] -> gate_approach
+STICKY + [drive] [Enter Clawsworth Hall] -> entrance_hall
+STICKY + [drive] [Explore the gardens] -> gardens
+STICKY + [drive] [Return to the drive] -> drive
+STICKY + [drive] [Investigate the stable and carriage house] -> stable_yard
+STICKY + [drive] [Examine the light in the upper window] -> drive_window
+STICKY + [drive] [Return to the gates] -> gate_approach
+STICKY + [drive_window] [Go into the Hall] -> entrance_hall
+STICKY + [drive_window] [Search the stable yard] -> stable_yard
+STICKY + [drive_window] [Return to the drive] -> drive
+KEEP *  [stable_yard] [Search the workbench]
+KEEP *  [stable_yard] [Inspect the old carriage]
+STICKY + [stable_yard] [Follow the path to the gardens] -> gardens
+STICKY + [stable_yard] [Return to the drive] -> drive
+STICKY + [entrance_hall] [Speak to Lady Victoria Clawsworth] -> victoria_interview
+STICKY + [entrance_hall] [Examine the grandfather clock] -> grandfather_clock
+STICKY + [entrance_hall] [Climb the staircase] -> staircase
+STICKY + [entrance_hall] [Explore the gardens] -> gardens
+STICKY + [entrance_hall] [Visit the library] -> library
+STICKY + [entrance_hall] [Visit the portrait gallery] -> gallery
+STICKY + [entrance_hall] [Investigate the boiler room] -> boiler_room
+STICKY + [entrance_hall] [Find the observatory] -> observatory
+STICKY + [entrance_hall] [Ask Reggie what he thinks] -> reggie_advice
+STICKY + [entrance_hall] [Review the evidence so far] -> evidence_summary
+STICKY + [victoria_interview] [Ask about the missing journal]
+STICKY + [victoria_interview] [Ask about Professor Vale]
+STICKY + [victoria_interview] [Ask why the clock struck thirteen]
+STICKY + [victoria_interview] [Warn her that the clock may be dangerous]
+STICKY + [victoria_interview] [Return to the entrance hall] -> entrance_hall
+KEEP *  [grandfather_clock] {not has_brass_key} [Inspect the small keyhole]
+KEEP *  [grandfather_clock] {has_clock_disc} [Compare the disc with the clock face]
+STICKY + [grandfather_clock] [Listen to the mechanism]
+STICKY + [grandfather_clock] [Leave the clock alone] -> entrance_hall
+STICKY + [staircase] [Examine the crooked portrait] -> gallery.ada_portrait
+STICKY + [staircase] [Follow the western corridor] -> fossil_interview
+STICKY + [staircase] [Inspect the tapestry] -> hidden_passage
+STICKY + [staircase] [Return to the entrance hall] -> entrance_hall
+STICKY + [gardens] [Inspect the fountain] -> fountain
+STICKY + [gardens] [Enter the glasshouse] -> glasshouse
+STICKY + [gardens] [Search the statues] -> garden_statues
+STICKY + [gardens] [Return to the entrance hall] -> entrance_hall
+KEEP *  [fountain] {not has_silver_key} [Reach beneath the water]
+STICKY + [fountain] [Study the inscription]
+STICKY + [fountain] [Return to the garden path] -> gardens
+STICKY + [glasshouse] [Follow the service path] -> servants_entrance
+STICKY + [glasshouse] [Return to the gardens] -> gardens
+STICKY + [fossil_interview] [Ask about the fossil collection] -> fossil_collection
+STICKY + [fossil_interview] [Ask about the fire] -> vale_history
+STICKY + [fossil_interview] [Return to the staircase] -> staircase
+STICKY + [fossil_collection] [Ask her to help investigate]
+STICKY + [fossil_collection] [Return to the staircase] -> staircase
+KEEP *  [servants_entrance] {has_silver_key} [Unlock the iron door]
+STICKY + [servants_entrance] [Follow the passage to the boiler room] -> boiler_room
+STICKY + [servants_entrance] [Return to the glasshouse] -> glasshouse
+STICKY + [boiler_room] [Search the workbench] -> boiler_workbench
+KEEP *  [boiler_room] {has_clock_disc and not opened_passage} [Insert the clock disc]
+STICKY + [boiler_room] {opened_passage} [Re-examine the brass recess]
+STICKY + [boiler_room] [Return to the servants' entrance] -> servants_entrance
+STICKY + [boiler_room] [Return to the entrance hall] -> entrance_hall
+STICKY + [boiler_workbench] [Return to the boiler room] -> boiler_room
+STICKY + [boiler_workbench] [Return to the entrance hall] -> entrance_hall
+STICKY + [library] [Search the family records] -> family_records
+STICKY + [library] [Examine the desk] -> library_desk
+STICKY + [library] [Look for the missing journal] -> journal
+STICKY + [library] [Return to the entrance hall] -> entrance_hall
+STICKY + [family_records] [Ask Victoria about the note] -> victoria_interview
+STICKY + [family_records] [Return to the library] -> library
+KEEP *  [library_desk] {has_brass_key} [Open the compartment]
+KEEP *  [library_desk] [Inspect the handwriting]
+STICKY + [library_desk] [Return to the library shelves] -> library
+STICKY + [journal] [Read the remaining pages] -> observatory_book
+STICKY + [journal] [Take the journal to Victoria] -> victoria_interview
+STICKY + [journal] [Return to the library] -> library
+STICKY + [observatory_book] [Investigate the observatory] -> observatory
+STICKY + [observatory_book] [Return to the library] -> library
+STICKY + [gallery] [Examine Vale's portrait] -> ada_portrait
+STICKY + [gallery] [Search the gallery walls] -> gallery_search
+STICKY + [gallery] [Return to the entrance hall] -> entrance_hall
+STICKY + [ada_portrait] [Read the letter again] -> ada_portrait
+STICKY + [ada_portrait] [Show the letter to Victoria] -> victoria_interview
+STICKY + [ada_portrait] [Return to the gallery] -> gallery
+STICKY + [gallery_search] [Compare the plate with the clock] -> grandfather_clock
+STICKY + [gallery_search] [Return to the gallery] -> gallery
+STICKY + [vale_history] [Search for someone who knew Vale] -> pike_interview
+STICKY + [vale_history] [Return to Victoria] -> victoria_interview
+STICKY + [vale_history] [Return to the library] -> library
+STICKY + [pike_interview] [Ask where Ada went] -> ada_meeting
+STICKY + [pike_interview] [Ask about the fire] -> vale_history
+STICKY + [pike_interview] [Return to the entrance hall] -> entrance_hall
+STICKY + [ada_meeting] [Tell Ada about the journal]
+STICKY + [ada_meeting] [Ask what happened to Vale]
+STICKY + [ada_meeting] [Ask how to stop the clock]
+STICKY + [ada_notes] [Ask Ada to accompany you]
+STICKY + [ada_notes] [Ask about the missing pages]
+STICKY + [ada_notes] [Return to the entrance hall] -> entrance_hall
+STICKY + [hidden_passage] [Follow the passage down] -> reservoir_interview
+STICKY + [hidden_passage] [Return to the staircase] -> staircase
+KEEP *  [reservoir] {has_silver_key and has_clock_disc and has_journal} [Prepare the mecha
+STICKY + [reservoir] [Inspect the platform] -> reservoir_inspect
+STICKY + [reservoir] [Return through the passage] -> servants_entrance
+STICKY + [reservoir] [Ask Reggie to investigate the far wall] -> reservoir_seam
+STICKY + [observatory] [Examine the telescope] -> observatory_telescope
+STICKY + [observatory] [Inspect the brass controls] -> observatory_controls
+STICKY + [observatory] [Search for Ada's notes] -> ada_meeting
+STICKY + [observatory] [Return to the entrance hall] -> entrance_hall
+STICKY + [observatory_telescope] [Record the alignment] -> observatory
+STICKY + [observatory_telescope] [Return to the controls] -> observatory_controls
+KEEP *  [observatory_controls] {has_silver_key and not has_tested_silver_control} [Turn the silver ke
+KEEP *  [observatory_controls] {has_clock_disc and not has_tested_disc_control} [Fit the brass disc]
+KEEP *  [observatory_controls] {has_journal and has_silver_key and has_clock_disc} [Use the journal t
+STICKY + [observatory_controls] [Return to the observatory] -> observatory
+STICKY + [observatory_controls] [Return to the reservoir] -> reservoir
+STICKY + [reggie_advice] [Follow Reggie's lead] -> hidden_passage
+STICKY + [reggie_advice] [Ask him to check the clock] -> grandfather_clock
+STICKY + [reggie_advice] [Review the evidence so far] -> evidence_summary
+STICKY + [reggie_advice] [Return to investigating] -> entrance_hall
+STICKY + [evidence_summary] [Continue the investigation] -> entrance_hall
+STICKY + [evidence_summary] {evidence_score() >= 4} [You have enough evidence to confront the myst
+STICKY + [evidence_summary] [Ask Reggie for advice] -> reggie_advice
+KEEP *  [final_decision] {has_letter and has_journal and evidence_score() >= 5} [Release the co
+KEEP *  [final_decision] {trust_score() >= 2 and understands_clock} [Rescue the truth, but keep
+KEEP *  [final_decision] {has_tested_controls and not understands_clock} [Destroy the mechanism
+STICKY + [final_decision] [Review the evidence once more] -> evidence_summary
+STICKY + [final_decision] [Ask Reggie to make the final inspection] -> reggie_final_inspection
+STICKY + [reggie_final_inspection] [Return to the final decision] -> final_decision
+STICKY + [reggie_final_inspection] [Review the evidence once more] -> evidence_summary
