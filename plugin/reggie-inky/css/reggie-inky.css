@@ -8,12 +8,45 @@
     margin: 0 auto;
 }
 
+/*
+ * The toolbar holds the Restart button. It is sticky so that, when the
+ * story is played inside a height constrained container that scrolls
+ * internally (or simply in a long page), the button stays visible at
+ * the top of the scrolling area instead of scrolling away with the
+ * first passages. The background stops story text showing through as
+ * it passes beneath: a plain fallback first, then the Canvas system
+ * colour, which follows the visitor's own browser colour scheme and
+ * so sits comfortably with most themes. In ordinary page flow the
+ * toolbar keeps its original layout and spacing; it simply stays in
+ * reach at the top of the viewport or container as the story scrolls.
+ */
 .reggie-inky-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.75em;
     margin-bottom: 1em;
+    background-color: #ffffff;
+    background-color: Canvas;
+}
+
+/*
+ * Panel mode, switched on by the shortcode panel attribute. The story
+ * and choices sit in their own scrolling region of the given height
+ * (the --reggie-inky-panel-height custom property, set inline by the
+ * shortcode), reproducing a fixed height story box from within the
+ * plugin. The toolbar sits outside the scrolling region, so Restart
+ * is always in reach at the top of the panel, and the save and resume
+ * prompt, which appears inside the story area, starts at the top of
+ * the panel where the player can see and use it.
+ */
+.reggie-inky-panel .reggie-inky-scroll {
+    height: var(--reggie-inky-panel-height, 600px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
 }
 
 .reggie-inky-restart {

@@ -23,7 +23,35 @@ with save and resume on the player's own device.
    to them by filename, for example `images/clawsworth_fountain.jpg`
    in the Ink source is served from `images/clawsworth_fountain.jpg`
    in this plugin. Any image that is missing is simply skipped, the
-   story still plays.
+   story still plays. You can also assign images from the WordPress
+   Media Library instead, see "Managing story images" below.
+
+## Managing story images
+
+There is a **Reggie Inky** page in the WordPress admin menu. It lists
+every story file in the plugin folder. Choose a story and the page
+reads that story's compiled file and lists every image placeholder the
+story uses, with a note of how many times each one appears (the
+passage divider in the Thirteenth Hour, for example, appears 43 times).
+
+For each placeholder you can:
+
+- Upload a new image, or choose one from the Media Library.
+- See the image currently in effect, and whether it comes from the
+  Media Library or the plugin `images/` folder.
+- Remove the assignment to go back to the plugin folder file.
+
+Assignments are saved per story in a WordPress option, so different
+adventures can use different images for the same placeholder filename.
+
+When the player shows an image, it resolves the placeholder filename
+in this order:
+
+1. The image assigned to that story and placeholder in the admin page
+   (the Media Library image, large size).
+2. The file of the same name in the plugin `images/` folder.
+
+If neither exists, the image is skipped and the story plays on.
 
 ## Updating the story
 
@@ -45,7 +73,7 @@ well (see below), so different adventures never share a slot.
 
 ## Shortcode options
 
-The shortcode works with no options at all. Three optional attributes
+The shortcode works with no options at all. Four optional attributes
 cover everything else:
 
 - `story` - which story file to play, a plain filename in the plugin
@@ -61,6 +89,22 @@ cover everything else:
 
 - `next_title` - the text of that link. Defaults to
   "Continue to the next adventure" when only `next_url` is given.
+
+- `panel` - a height in pixels, as a plain positive integer, for
+  example `panel="600"`. With it, the story and choices are held in a
+  panel of that height that scrolls inside the player itself, instead
+  of the story growing down the page. This reproduces a fixed height
+  story box, like the one the old iframe page used, without any page
+  level CSS. The Restart toolbar sits above the scrolling area, so it
+  is always in reach, and the save and resume prompt appears at the
+  top of the panel. Anything that is not a plain positive integer
+  (`600px`, `50%`, `0`, text) is ignored and the player behaves as if
+  the attribute was not there. Leave it off entirely and the story
+  grows in the normal page flow, as before.
+
+  ```
+  [reggie_inky panel="600"]
+  ```
 
 Example, the first adventure pointing onward to its sequel:
 
@@ -101,8 +145,15 @@ shortcode. No story recompile and no plugin change is needed.
 ## What players get
 
 - Story text and choices rendered in the page, mobile friendly.
-- Images from the story's `# IMAGE:` tags, shown inline.
-- A Restart button.
+- Images from the story's `# IMAGE:` tags, shown inline. An image
+  assigned in the Reggie Inky admin page wins over the plugin
+  `images/` folder file of the same name.
+- A Restart button. The toolbar holding it is sticky, so if the
+  story is played inside a height constrained container that scrolls
+  internally, or the page itself is long, the button stays visible
+  at the top of the scrolling area rather than scrolling away with
+  the first passages. In panel mode (see `panel` above) the toolbar
+  sits above the panel's own scrolling area instead.
 - Save and resume: progress is kept in the player's browser
   (localStorage), and returning players are offered
   "Continue where I left off" or "Start again". Each story file has
@@ -118,6 +169,8 @@ shortcode. No story recompile and no plugin change is needed.
   folder, each played by its own page and shortcode.
 - `js/ink.js` - the inkjs browser runtime (MIT licensed, by inkle).
 - `js/reggie-inky.js` - the player.
+- `js/reggie-inky-admin.js` - the Media Library picker on the admin
+  image page.
 - `css/reggie-inky.css` - plain styling that inherits the theme.
 - `images/` - story images, by filename.
 

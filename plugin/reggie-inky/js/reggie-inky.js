@@ -5,7 +5,9 @@
  * plays it in the page using the inkjs runtime. No iframe.
  *
  * Story image tags look like:  # IMAGE: images/clawsworth_fountain.jpg
- * They are resolved against the plugin images folder, by filename only.
+ * They are resolved by filename, in this order: an image assigned to the
+ * story in the Reggie Inky admin page (config.imageMap, from the Media
+ * Library), then the file of the same name in the plugin images folder.
  *
  * Save and resume use localStorage: the Ink state plus the paragraphs shown
  * so far, so a returning player can pick up where they left off. The save
@@ -14,6 +16,11 @@
  *
  * If the shortcode was given a next_url, a "next adventure" link is shown
  * when the story ends, so one adventure can lead into the next.
+ *
+ * If the shortcode was given a panel height, the story and choices sit
+ * in a .reggie-inky-scroll region that scrolls internally, under a
+ * toolbar that stays outside it. In that mode the player scrolls that
+ * region, not the page, to keep the latest passage in view.
  */
 (function () {
     'use strict';
@@ -35,6 +42,7 @@
         this.config = JSON.parse(root.getAttribute('data-reggie-inky-config') || '{}');
         this.storyEl = root.querySelector('.reggie-inky-story');
         this.choicesEl = root.querySelector('.reggie-inky-choices');
+        this.scrollEl = root.querySelector('.reggie-inky-scroll');
         this.restartBtn = root.querySelector('.reggie-inky-restart');
         this.statusEl = root.querySelector('.reggie-inky-status');
         this.story = null;
@@ -142,7 +150,9 @@
             for (var i = 0; i < tags.length; i++) {
                 var img = parseImageTag(tags[i]);
                 if (img) {
-                    this.addEntry({ type: 'image', src: this.config.imagesUrl + img, alt: '' });
+                    var src = (this.config.imageMap && this.config.imageMap[img])
+                        || (this.config.imagesUrl + img);
+                    this.addEntry({ type: 'image', src: src, alt: '' });
                 }
                 var c = parseClassTag(tags[i]);
                 if (c) { cls = c; }
@@ -219,6 +229,17 @@
     };
 
     Player.prototype.scrollToEnd = function () {
+        // Panel mode: scroll the player's own region, so the page
+        // itself does not jump and the latest passage stays in view
+        // inside the panel.
+        if (this.scrollEl) {
+            if (this.scrollEl.scrollTo) {
+                this.scrollEl.scrollTo({ top: this.scrollEl.scrollHeight, behavior: 'smooth' });
+            } else {
+                this.scrollEl.scrollTop = this.scrollEl.scrollHeight;
+            }
+            return;
+        }
         var last = this.choicesEl.firstElementChild || this.storyEl.lastElementChild;
         if (last && last.scrollIntoView) {
             last.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
